@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: converti-tout
+    runtime: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: converti-tout.onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://converti-tout.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: converti-tout-db
+          property: connectionString
+databases:
+  - name: converti-tout-db
+    plan: free

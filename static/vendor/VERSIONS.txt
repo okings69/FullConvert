@@ -1,0 +1,10 @@
+pdf-lib 1.17.1 MIT
+jszip 3.10.1 (MIT OR GPL-3.0-or-later)
+heic2any 0.0.4 MIT
+mammoth 1.8.0 BSD-2-Clause
+xlsx 0.18.5 Apache-2.0
+jspdf 2.5.2 MIT
+html2pdf.js 0.10.2 MIT
+pdfjs-dist 3.11.174 Apache-2.0
+@ffmpeg/ffmpeg 0.12.10 MIT
+@ffmpeg/core 0.12.6 MIT

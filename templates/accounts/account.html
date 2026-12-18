@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Mon compte — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="wrap narrow"><div class="card">
+  <h1>Mon compte</h1>
+  <p><strong>{{ user.username }}</strong> · {{ user.email }}</p>
+  <p>Formule : <strong>{% if usage.plan == "pro" %}Pro{% else %}Gratuit{% endif %}</strong>
+    {% if usage.plan == "pro" and user.profile.pro_until %}(jusqu'au {{ user.profile.pro_until|date:"d/m/Y" }}){% endif %}</p>
+  <p>Aujourd'hui : {{ usage.used }} conversion{{ usage.used|pluralize }}{% if usage.daily %} sur {{ usage.daily }}{% endif %}.</p>
+  {% if usage.plan != "pro" %}<a class="btn" href="{% url 'converter:pricing' %}">Voir la formule Pro</a>{% endif %}
+</div></section>
+{% endblock %}

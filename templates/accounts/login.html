@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Connexion — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="wrap narrow"><div class="card">
+  <h1>Connexion</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Se connecter</button></form>
+  <p class="muted">Pas encore de compte ? <a href="{% url 'accounts:signup' %}">Inscrivez-vous gratuitement</a>.</p>
+</div></section>
+{% endblock %}

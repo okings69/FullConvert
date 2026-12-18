@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero wrap">
+  <h1>Convertissez n'importe quel fichier,<br><span class="accent">sans l'envoyer nulle part.</span></h1>
+  <p class="lead">Images, PDF, Word, Excel, audio et vidéo. La conversion se fait dans votre navigateur : rapide, privée, sans installation.</p>
+</section>
+
+<section class="wrap">
+  <div class="quota" id="quota" aria-live="polite">
+    {% if usage.daily is None %}Formule Pro · conversions illimitées
+    {% else %}{{ usage.remaining }} conversion{{ usage.remaining|pluralize }} restante{{ usage.remaining|pluralize }} aujourd'hui sur {{ usage.daily }}{% endif %}
+    · {{ usage.max_mb }} Mo max par fichier
+  </div>
+
+  <div class="card converter" id="converter"
+       data-authorize-url="{% url 'converter:api_authorize' %}"
+       data-batch="{{ usage.batch|yesno:'1,0' }}"
+       data-v-pdflib="{% static 'vendor/pdf-lib.min.js' %}"
+       data-v-jszip="{% static 'vendor/jszip.min.js' %}"
+       data-v-heic="{% static 'vendor/heic2any.min.js' %}"
+       data-v-mammoth="{% static 'vendor/mammoth.browser.min.js' %}"
+       data-v-xlsx="{% static 'vendor/xlsx.full.min.js' %}"
+       data-v-html2pdf="{% static 'vendor/html2pdf.bundle.min.js' %}"
+       data-v-pdfjs="{% static 'vendor/pdfjs/pdf.min.js' %}"
+       data-v-pdfjs-worker="{% static 'vendor/pdfjs/pdf.worker.min.js' %}"
+       data-v-ffmpeg="{% static 'vendor/ffmpeg/ffmpeg.js' %}"
+       data-v-ffmpeg-core="{% static 'vendor/ffmpeg/ffmpeg-core.js' %}"
+       data-v-ffmpeg-wasm="{% static 'vendor/ffmpeg/ffmpeg-core.wasm' %}">
+    {% csrf_token %}
+    <label class="drop" id="drop" for="file">
+      <input type="file" id="file" multiple hidden>
+      <span class="drop__icon">⬆</span>
+      <strong>Déposez vos fichiers ici</strong>
+      <span class="muted">ou cliquez pour choisir</span>
+    </label>
+
+    <div class="files" id="files" hidden></div>
+
+    <div class="controls" id="controls" hidden>
+      <label>Convertir en
+        <select id="target"></select>
+      </label>
+      <button class="btn" id="go" type="button">Convertir</button>
+      <button class="btn btn--ghost" id="reset" type="button">Recommencer</button>
+    </div>
+
+    <div class="progress" id="progress" hidden><div class="progress__bar" id="bar"></div><span id="status"></span></div>
+    <div class="error" id="error" hidden></div>
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="grid4">
+    <div class="feat"><h3>🖼️ Images</h3><p>JPG, PNG, WEBP, HEIC (iPhone), GIF, BMP, SVG → JPG, PNG, WEBP ou PDF.</p></div>
+    <div class="feat"><h3>📄 PDF</h3><p>Fusionner, découper, PDF → images ou texte, images → PDF.</p></div>
+    <div class="feat"><h3>📝 Bureautique</h3><p>Word (.docx) → PDF, HTML, texte. Excel, ODS, CSV entre eux et vers PDF. Texte et Markdown → PDF.</p></div>
+    <div class="feat"><h3>🎬 Audio / vidéo</h3><p>MP4, MOV, WEBM, MKV, AVI, MP3, WAV, OGG, M4A, FLAC… Extraire le son d'une vidéo, faire un GIF.</p></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/app.js' %}" defer></script>{% endblock %}
