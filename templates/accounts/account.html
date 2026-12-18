@@ -10,6 +10,12 @@
     <div class="stat"><span>Aujourd'hui</span><b>{{ usage.used }}{% if usage.daily %} / {{ usage.daily }}{% endif %}</b><span>conversion{{ usage.used|pluralize }}</span></div>
     <div class="stat"><span>Taille max</span><b>{{ usage.max_mb }} Mo</b><span>par fichier</span></div>
   </div>
-  {% if usage.plan != "pro" %}<a class="btn" href="{% url 'converter:pricing' %}">Voir la formule Pro</a>{% endif %}
+  <a class="btn" href="{% url 'accounts:pay_usdt' %}">{% if usage.plan == "pro" %}Prolonger Pro{% else %}Passer à Pro{% endif %}</a>
+  {% if payments %}
+  <h2 style="margin-top:1.5rem">Mes paiements</h2>
+  <ul class="payments">
+    {% for p in payments %}<li><b>{{ p.amount }} USDT</b> · {{ p.created_at|date:"d/m/Y" }} · {{ p.get_status_display }}<br><code class="muted" style="word-break:break-all">{{ p.tx_hash }}</code></li>{% endfor %}
+  </ul>
+  {% endif %}
 </div></section>
 {% endblock %}

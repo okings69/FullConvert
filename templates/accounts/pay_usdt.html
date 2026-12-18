@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Payer Pro en USDT — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="wrap narrow auth" style="max-width:620px"><div class="card">
+  <h1>Passer à Pro</h1>
+  {% if not address %}
+    <p>Le paiement n'est pas encore disponible. Écrivez-nous à <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
+  {% elif pending %}
+    <p>Votre paiement du {{ pending.created_at|date:"d/m/Y H:i" }} est <strong>en cours de vérification</strong>. Pro sera activé dès sa validation, en général sous 24 heures.</p>
+    <p class="muted" style="word-break:break-all">Transaction : {{ pending.tx_hash }}</p>
+    <a class="btn btn--ghost" href="{% url 'accounts:account' %}">Retour à mon compte</a>
+  {% else %}
+    <p class="lead" style="margin:0 0 1rem">{{ amount }} USDT pour {{ days }} jours de Pro.</p>
+    <ol class="pay-steps">
+      <li>Envoyez exactement <strong>{{ amount }} USDT</strong> sur le réseau <strong>{{ network }}</strong> à cette adresse :
+        <div class="pay-addr">
+          <div class="pay-qr" aria-hidden="true">{{ qr }}</div>
+          <code id="usdt-address">{{ address }}</code>
+          <button type="button" class="btn btn--small btn--ghost" data-copy="usdt-address">Copier l'adresse</button>
+        </div>
+        <p class="error">N'utilisez que le réseau {{ network }}. Un envoi sur un autre réseau est perdu. Les frais de réseau sont à votre charge.</p>
+      </li>
+      <li>Collez ci-dessous le hash de la transaction, puis validez.</li>
+    </ol>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn--block" type="submit">J'ai payé</button></form>
+    <p class="muted">Nous vérifions la transaction sur la blockchain puis activons Pro sur votre compte <strong>{{ user.username }}</strong>.</p>
+  {% endif %}
+</div></section>
+<script>
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim()).then(function () {
+      b.textContent = "Copiée ✓";
+    });
+  });
+});
+</script>
+{% endblock %}

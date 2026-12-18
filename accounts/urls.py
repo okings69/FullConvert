@@ -16,6 +16,7 @@ urlpatterns = [
     ),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("compte/", views.account, name="account"),
+    path("compte/payer/", views.pay_usdt, name="pay_usdt"),
     # Mot de passe oublié
     path(
         "mot-de-passe/oublie/",

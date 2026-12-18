@@ -138,6 +138,7 @@ RATE_LIMITS = {
     "signup": (5, 60 * 60),
     "password_reset": (5, 60 * 60),
     "authorize": (60, 60),
+    "payment": (10, 60 * 60),
 }
 
 # Les traces de conversion (dont l'IP) sont effacées après ce nombre de jours.
@@ -159,3 +160,10 @@ if not DEBUG and not TESTING:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+# Paiement de la formule Pro en USDT, vérifié à la main dans /admin/.
+# Sans adresse, la page de paiement indique que le paiement est indisponible.
+USDT_WALLET_ADDRESS = os.environ.get("USDT_WALLET_ADDRESS", "").strip()
+USDT_NETWORK = os.environ.get("USDT_NETWORK", "TRC20").strip().upper()
+PRO_PRICE_USDT = os.environ.get("PRO_PRICE_USDT", "5")
+PRO_DURATION_DAYS = int(os.environ.get("PRO_DURATION_DAYS", "30"))

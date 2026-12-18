@@ -26,7 +26,16 @@ Limite connue : Word → PDF reproduit le contenu (titres, texte, tableaux, imag
 | Gratuit (compte) | 10 | 100 Mo | non | oui |
 | Pro | illimité | 2 Go | oui | oui |
 
-Pour passer un utilisateur en Pro (en attendant le paiement) : `/admin/` → Profiles → formule « Pro » et date de fin.
+## Paiement Pro en USDT
+
+1. Le client connecté va sur **Tarifs → Payer en USDT** (`/compte/payer/`). Il voit l'adresse, le réseau,
+   le montant et un QR code, envoie les USDT depuis son portefeuille, puis colle le hash de la transaction.
+2. Vous recevez un e-mail à `CONTACT_EMAIL` (si l'envoi SMTP est configuré) avec le lien vers l'explorateur.
+3. Dans `/admin/` → **Paiements USDT**, ouvrez le lien « Voir sur l'explorateur » et vérifiez : bonne adresse
+   de destination, bon montant, transaction confirmée. Puis action **« Valider et activer Pro »** (ou « Refuser »).
+   Valider prolonge Pro de `PRO_DURATION_DAYS` jours à partir de la fin de l'abonnement en cours.
+
+Vous pouvez toujours passer un utilisateur en Pro à la main : `/admin/` → Profiles → formule « Pro » et date de fin.
 
 ## Lancer en local (Windows)
 
@@ -67,6 +76,10 @@ Tests : `python manage.py test`
 | `CONTACT_EMAIL` | Adresse affichée sur les pages Contact, CGU et Confidentialité |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | Envoi d'e-mails SMTP |
 | `CONVERSION_RETENTION_DAYS` | Durée de conservation des traces de conversion |
+| `USDT_WALLET_ADDRESS` | Votre adresse USDT de réception. Vide = paiement indisponible |
+| `USDT_NETWORK` | Réseau de cette adresse : `TRC20` (défaut), `BEP20`, `ERC20` ou `POLYGON` |
+| `PRO_PRICE_USDT` | Prix de Pro en USDT (défaut `5`) |
+| `PRO_DURATION_DAYS` | Durée de Pro achetée (défaut `30` jours) |
 
 ## Structure
 
@@ -84,7 +97,7 @@ Tests : `python manage.py test`
 
 ## À faire ensuite
 
-- Paiement de la formule Pro (carte et/ou Mobile Money) → mettre `plan="pro"` et `pro_until`
+- Vérification automatique des paiements USDT (API TronGrid) et/ou paiement par carte ou Mobile Money
 - Mettre à jour `static/vendor/xlsx.full.min.js` (0.18.5, vulnérable : CVE-2023-30533 et CVE-2024-22363)
   vers la version 0.20.3 publiée sur https://cdn.sheetjs.com
 - Compléter les mentions légales et les CGU

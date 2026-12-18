@@ -23,7 +23,11 @@ def home(request):
 
 
 def pricing(request):
-    return render(request, "converter/pricing.html", {"limits": settings.PLAN_LIMITS})
+    return render(request, "converter/pricing.html", {
+        "limits": settings.PLAN_LIMITS,
+        "pro_price": settings.PRO_PRICE_USDT,
+        "pro_days": settings.PRO_DURATION_DAYS,
+    })
 
 
 @require_GET

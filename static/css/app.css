@@ -181,3 +181,12 @@ form ul{margin:4px 0 0;padding-left:18px}
   .tool__tag{position:static;margin-top:4px}
   .cta{padding:24px}
 }
+
+/* Paiement USDT */
+.pay-steps { padding-left: 1.2rem; }
+.pay-steps li { margin-bottom: 1rem; }
+.pay-addr { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin: .75rem 0; }
+.pay-addr code { word-break: break-all; font-size: .95rem; padding: .4rem .6rem; background: rgba(0,0,0,.05); border-radius: 6px; }
+.pay-qr svg { width: 180px; height: 180px; background: #fff; }
+.payments { list-style: none; padding: 0; }
+.payments li { padding: .6rem 0; border-bottom: 1px solid rgba(0,0,0,.08); }
