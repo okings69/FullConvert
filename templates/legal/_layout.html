@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="wrap legal"><div class="card">
+  <h1>{{ title }}</h1>
+  {% block legal %}{% endblock %}
+</div></section>
+{% endblock %}

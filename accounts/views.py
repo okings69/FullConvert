@@ -4,10 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from converter.quota import usage_for
+from converter.ratelimit import ratelimit
 
 from .forms import SignupForm
 
 
+@ratelimit("signup")
 def signup(request):
     if request.user.is_authenticated:
         return redirect("converter:home")

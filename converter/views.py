@@ -1,12 +1,13 @@
 import json
 
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import Conversion
 from .quota import check, client_ip, usage_for
+from .ratelimit import ratelimit
 
 VALID_CATEGORIES = {c for c, _ in Conversion.CATEGORY_CHOICES}
 
@@ -25,6 +26,7 @@ def api_quota(request):
 
 
 @require_POST
+@ratelimit("authorize", json=True)
 def api_authorize(request):
     """Le navigateur demande l'autorisation AVANT de convertir ; si accordée, on compte la conversion."""
     try:
@@ -53,3 +55,29 @@ def api_authorize(request):
         size_mb=round(size_mb, 2),
     )
     return JsonResponse({"ok": True, "usage": usage_for(request)})
+
+
+def legal(request, page):
+    titles = {
+        "mentions-legales": "Mentions légales",
+        "cgu": "Conditions générales d'utilisation",
+        "confidentialite": "Politique de confidentialité",
+        "contact": "Contact",
+    }
+    return render(request, f"legal/{page}.html", {
+        "title": titles[page],
+        "limits": settings.PLAN_LIMITS,
+        "retention_days": settings.CONVERSION_RETENTION_DAYS,
+    })
+
+
+@require_GET
+def robots_txt(request):
+    lines = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /api/",
+        "Disallow: /compte/",
+        f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")

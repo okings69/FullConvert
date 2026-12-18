@@ -1,0 +1,25 @@
+{% extends "legal/_layout.html" %}
+{% block legal %}
+<p class="todo">Modèle à faire relire par un juriste avant d'encaisser des paiements.</p>
+<h2>1. Objet</h2>
+<p>Les présentes conditions encadrent l'utilisation de {{ SITE_NAME }}, service en ligne de conversion de fichiers. Utiliser le site vaut acceptation de ces conditions.</p>
+<h2>2. Fonctionnement</h2>
+<p>Les conversions sont réalisées dans le navigateur de l'utilisateur. Les fichiers ne sont pas envoyés sur nos serveurs. Le résultat d'une conversion peut différer de l'original (mise en page, polices, qualité) : l'utilisateur vérifie le fichier obtenu avant de s'en servir.</p>
+<h2>3. Formules et limites</h2>
+<ul>
+  <li>Visiteur : {{ limits.anon.daily }} conversions par 24 heures, {{ limits.anon.max_mb }} Mo par fichier.</li>
+  <li>Gratuit, avec compte : {{ limits.free.daily }} conversions par 24 heures, {{ limits.free.max_mb }} Mo par fichier, audio et vidéo compris.</li>
+  <li>Pro : conversions illimitées, {{ limits.pro.max_mb }} Mo par fichier, plusieurs fichiers à la fois.</li>
+</ul>
+<p>Ces limites peuvent évoluer ; la page Tarifs fait foi.</p>
+<h2>4. Compte</h2>
+<p>L'utilisateur garde ses identifiants confidentiels et reste responsable de l'usage de son compte. Il peut demander sa suppression à tout moment en écrivant à <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
+<h2>5. Usage autorisé</h2>
+<p>Il est interdit de contourner les limites des formules, d'automatiser l'utilisation du service sans accord, ou de convertir des contenus dont l'utilisateur n'a pas les droits.</p>
+<h2>6. Abonnement Pro</h2>
+<p>[À compléter lors de l'ouverture du paiement : prix, durée, renouvellement, résiliation, remboursement et droit de rétractation.]</p>
+<h2>7. Responsabilité</h2>
+<p>Le service est fourni tel quel. {{ SITE_NAME }} ne peut être tenu responsable de la perte de données ou d'un résultat de conversion inexact ; l'utilisateur conserve une copie de ses fichiers originaux.</p>
+<h2>8. Droit applicable</h2>
+<p>[À compléter : droit applicable et tribunal compétent.]</p>
+{% endblock %}

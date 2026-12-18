@@ -1,4 +1,5 @@
 """Calcul des droits et du quota journalier selon la formule de l'utilisateur."""
+import ipaddress
 from datetime import timedelta
 
 from django.conf import settings
@@ -8,8 +9,21 @@ from .models import Conversion
 
 
 def client_ip(request):
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR")
+    """IP du visiteur.
+
+    X-Forwarded-For n'est pas utilisé : le proxy de Render ajoute des valeurs sans retirer
+    celles envoyées par le client, qui pourrait donc changer d'IP à volonté et contourner
+    le quota. On lit l'en-tête posé par le proxy de confiance (CLIENT_IP_HEADER), sinon
+    REMOTE_ADDR.
+    """
+    header = getattr(settings, "CLIENT_IP_HEADER", "")
+    if header:
+        value = request.META.get(header, "").strip()
+        try:
+            return str(ipaddress.ip_address(value))
+        except ValueError:
+            pass
+    return request.META.get("REMOTE_ADDR")
 
 
 def plan_for(request):

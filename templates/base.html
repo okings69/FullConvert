@@ -4,7 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ SITE_NAME }} — Convertissez tous vos fichiers{% endblock %}</title>
-  <meta name="description" content="Convertissez images, PDF, documents Word et Excel, audio et vidéo directement dans votre navigateur. Vos fichiers ne quittent jamais votre appareil.">
+  <meta name="description" content="{% block description %}Convertissez images, PDF, documents Word et Excel, audio et vidéo directement dans votre navigateur. Vos fichiers ne quittent jamais votre appareil.{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <meta name="theme-color" content="#4f46e5">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }} — Convertissez tous vos fichiers{% endblock %}">
+  <meta property="og:description" content="Images, PDF, Word, Excel, audio et vidéo convertis dans votre navigateur. Vos fichiers ne quittent jamais votre appareil.">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:locale" content="fr_FR">
+  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
@@ -30,7 +40,16 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap">© {% now "Y" %} {{ SITE_NAME }} · Vos fichiers sont convertis sur votre appareil et ne sont jamais envoyés sur nos serveurs.</div>
+    <div class="wrap">
+      <p>© {% now "Y" %} {{ SITE_NAME }} · Vos fichiers sont convertis sur votre appareil et ne sont jamais envoyés sur nos serveurs.</p>
+      <nav class="footer__links">
+        <a href="{% url 'converter:pricing' %}">Tarifs</a>
+        <a href="{% url 'converter:legal' 'contact' %}">Contact</a>
+        <a href="{% url 'converter:legal' 'cgu' %}">CGU</a>
+        <a href="{% url 'converter:legal' 'confidentialite' %}">Confidentialité</a>
+        <a href="{% url 'converter:legal' 'mentions-legales' %}">Mentions légales</a>
+      </nav>
+    </div>
   </footer>
   {% block scripts %}{% endblock %}
 </body>

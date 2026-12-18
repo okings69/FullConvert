@@ -1,0 +1,11 @@
+{% extends "legal/_layout.html" %}
+{% block legal %}
+<p class="todo">À compléter avant le lancement : les champs entre crochets doivent être remplis avec les informations réelles de l'éditeur.</p>
+<h2>Éditeur du site</h2>
+<p>{{ SITE_NAME }} est édité par [nom de l'entreprise ou de la personne], [forme juridique], [numéro d'immatriculation], dont le siège est situé [adresse complète].</p>
+<p>Directeur de la publication : [nom].<br>Contact : <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
+<h2>Hébergement</h2>
+<p>Le site est hébergé par Render Services, Inc., San Francisco, États-Unis (render.com).</p>
+<h2>Propriété intellectuelle</h2>
+<p>Les textes, le logo et le design de {{ SITE_NAME }} sont protégés. Les bibliothèques open source utilisées restent la propriété de leurs auteurs et sont distribuées sous leurs licences respectives.</p>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "legal/_layout.html" %}
+{% block legal %}
+<h2>Vos fichiers</h2>
+<p>Les fichiers que vous convertissez restent sur votre appareil. Ils ne sont jamais envoyés, stockés ni lus par nos serveurs : la conversion se fait dans votre navigateur.</p>
+<h2>Ce que nous enregistrons</h2>
+<ul>
+  <li><strong>Pour chaque conversion :</strong> le type (image, PDF, bureautique, audio/vidéo), les formats source et cible, la taille du plus gros fichier, la date, votre adresse IP et, si vous êtes connecté, votre compte. Ces informations servent uniquement à appliquer les limites de votre formule.</li>
+  <li><strong>Pour un compte :</strong> nom d'utilisateur, adresse e-mail, mot de passe chiffré et formule.</li>
+</ul>
+<p>Les traces de conversion sont supprimées après {{ retention_days }} jours. Les données de compte sont conservées tant que le compte existe.</p>
+<h2>Cookies</h2>
+<p>Le site utilise uniquement des cookies techniques nécessaires : session (connexion, quota des visiteurs) et protection contre les requêtes frauduleuses (CSRF). Aucun cookie publicitaire ni de mesure d'audience n'est déposé.</p>
+<h2>Prestataires</h2>
+<p>Hébergement : Render (États-Unis). [À compléter lors de l'ajout d'un service d'envoi d'e-mails ou de paiement.]</p>
+<h2>Vos droits</h2>
+<p>Vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
+{% endblock %}

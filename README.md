@@ -35,7 +35,9 @@ cd D:\Oks\Convertisseur
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+$env:DJANGO_DEBUG = "1"          # obligatoire en local : le mode debug est désactivé par défaut
 python manage.py migrate
+python manage.py createcachetable
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -49,6 +51,22 @@ Tests : `python manage.py test`
 2. Sur Render : **New → Blueprint**, choisir le dépôt : `render.yaml` crée le site et la base PostgreSQL.
 3. Adapter `DJANGO_ALLOWED_HOSTS` et `DJANGO_CSRF_TRUSTED_ORIGINS` si vous ajoutez un nom de domaine.
 4. Créer l'administrateur depuis le Shell Render : `python manage.py createsuperuser`.
+5. Renseigner les variables demandées par le Blueprint : `CONTACT_EMAIL`, et pour les e-mails
+   (mot de passe oublié) `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
+   Sans `EMAIL_HOST`, les e-mails sont seulement écrits dans les journaux.
+6. Planifier chaque jour `python manage.py purge_conversions` (Cron Job Render) : efface les traces
+   de conversion, dont les IP, au-delà de `CONVERSION_RETENTION_DAYS` jours (90 par défaut).
+
+### Variables d'environnement
+
+| Variable | Rôle |
+|---|---|
+| `DJANGO_SECRET_KEY` | Obligatoire hors debug ; le site refuse de démarrer sans elle |
+| `DJANGO_DEBUG` | `1` en local uniquement |
+| `CLIENT_IP_HEADER` | En-tête contenant l'IP réelle, posé par le proxy (`HTTP_TRUE_CLIENT_IP` sur Render). `X-Forwarded-For` n'est jamais lu car falsifiable |
+| `CONTACT_EMAIL` | Adresse affichée sur les pages Contact, CGU et Confidentialité |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | Envoi d'e-mails SMTP |
+| `CONVERSION_RETENTION_DAYS` | Durée de conservation des traces de conversion |
 
 ## Structure
 
@@ -57,9 +75,18 @@ Tests : `python manage.py test`
 - `static/js/app.js` : toutes les conversions
 - `static/vendor/` : bibliothèques auto-hébergées (versions et licences dans `VERSIONS.txt`)
 
+## Pages et sécurité
+
+- Mot de passe oublié : `/mot-de-passe/oublie/`
+- Pages légales : `/mentions-legales/`, `/cgu/`, `/confidentialite/`, `/contact/` (les passages entre crochets sont à compléter)
+- `robots.txt` et `sitemap.xml`
+- Limitation des tentatives par IP (connexion, inscription, mot de passe oublié, API) : `RATE_LIMITS` dans `config/settings.py`
+
 ## À faire ensuite
 
-- Paiement de la formule Pro (Stripe et/ou Mobile Money) → mettre `plan="pro"` et `pro_until`
-- Réinitialisation du mot de passe par e-mail (configurer un serveur SMTP)
+- Paiement de la formule Pro (carte et/ou Mobile Money) → mettre `plan="pro"` et `pro_until`
+- Mettre à jour `static/vendor/xlsx.full.min.js` (0.18.5, vulnérable : CVE-2023-30533 et CVE-2024-22363)
+  vers la version 0.20.3 publiée sur https://cdn.sheetjs.com
+- Compléter les mentions légales et les CGU
 - Le quota est contrôlé côté serveur, mais comme la conversion est locale, un développeur déterminé
   pourrait l'appeler sans passer par l'interface : c'est le compromis du traitement dans le navigateur.
