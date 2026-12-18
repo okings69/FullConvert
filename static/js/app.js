@@ -91,6 +91,7 @@
   // ---------- état et interface ----------
   let files = [];
   let outputs = [];
+  let preferred = []; // formats proposés en premier par l'outil choisi dans le catalogue
   const drop = $("drop"), input = $("file"), sel = $("target");
 
   function showError(msg) { $("error").hidden = !msg; $("error").innerHTML = msg || ""; }
@@ -116,6 +117,9 @@
     $("files").hidden = false;
     const t = targetsFor(files);
     sel.innerHTML = t.map((o) => `<option value="${o.v}"${o.merge ? " data-merge=1" : ""}>${esc(o.l)}</option>`).join("");
+    // Outil choisi dans le catalogue : présélectionner le premier format compatible.
+    const wanted = preferred.find((v) => t.some((o) => o.v === v));
+    if (wanted) sel.value = wanted;
     $("controls").hidden = false;
   }
   function clearResults() {
@@ -496,4 +500,37 @@
     }
     return out;
   }
+  // ---------- catalogue d'outils ----------
+  const DEFAULT_TITLE = $("tool-title") ? $("tool-title").textContent : "";
+  const DEFAULT_HINT = $("tool-hint") ? $("tool-hint").textContent : "";
+
+  function selectTool(btn) {
+    preferred = btn ? btn.dataset.target.split(" ") : [];
+    input.accept = btn ? btn.dataset.accept : "";
+    if ($("tool-title")) $("tool-title").textContent = btn ? btn.dataset.title : DEFAULT_TITLE;
+    if ($("tool-hint")) $("tool-hint").textContent = btn ? btn.dataset.desc : DEFAULT_HINT;
+    if ($("tool-clear")) $("tool-clear").hidden = !btn;
+    document.querySelectorAll(".tool").forEach((b) => b.classList.toggle("is-selected", b === btn));
+    reset(); showError("");
+  }
+
+  document.querySelectorAll(".tool").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      selectTool(btn);
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      input.click();
+    })
+  );
+  if ($("tool-clear")) $("tool-clear").addEventListener("click", () => selectTool(null));
+
+  document.querySelectorAll(".tab").forEach((tab) =>
+    tab.addEventListener("click", () => {
+      const fam = tab.dataset.family;
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.classList.toggle("is-active", t === tab);
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      document.querySelectorAll(".tool").forEach((b) => { b.hidden = fam !== "all" && b.dataset.family !== fam; });
+    })
+  );
 })();

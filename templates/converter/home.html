@@ -1,18 +1,20 @@
 {% extends "base.html" %}
 {% load static %}
 {% block content %}
-<section class="hero wrap">
-  <h1>Convertissez n'importe quel fichier,<br><span class="accent">sans l'envoyer nulle part.</span></h1>
-  <p class="lead">Images, PDF, Word, Excel, audio et vidéo. La conversion se fait dans votre navigateur : rapide, privée, sans installation.</p>
+<section class="hero">
+  <div class="wrap hero__inner">
+    <p class="eyebrow">Convertisseur de fichiers en ligne</p>
+    <h1>Convertissez n'importe quel fichier,<br><span class="accent">sans l'envoyer nulle part.</span></h1>
+    <p class="lead">PDF, images, Word, Excel, audio et vidéo. Tout se passe dans votre navigateur : rapide, privé, sans installation.</p>
+    <ul class="pills" aria-label="Points forts">
+      <li><span class="pill__dot"></span>Fichiers jamais envoyés</li>
+      <li><span class="pill__dot"></span>Sans inscription</li>
+      <li><span class="pill__dot"></span>{{ tools|length }} outils gratuits</li>
+    </ul>
+  </div>
 </section>
 
-<section class="wrap">
-  <div class="quota" id="quota" aria-live="polite">
-    {% if usage.daily is None %}Formule Pro · conversions illimitées
-    {% else %}{{ usage.remaining }} conversion{{ usage.remaining|pluralize }} restante{{ usage.remaining|pluralize }} aujourd'hui sur {{ usage.daily }}{% endif %}
-    · {{ usage.max_mb }} Mo max par fichier
-  </div>
-
+<section class="wrap converter-wrap" id="convertir">
   <div class="card converter" id="converter"
        data-authorize-url="{% url 'converter:api_authorize' %}"
        data-batch="{{ usage.batch|yesno:'1,0' }}"
@@ -28,19 +30,33 @@
        data-v-ffmpeg-core="{% static 'vendor/ffmpeg/ffmpeg-core.js' %}"
        data-v-ffmpeg-wasm="{% static 'vendor/ffmpeg/ffmpeg-core.wasm' %}">
     {% csrf_token %}
+    <div class="converter__head">
+      <div>
+        <h2 class="converter__title" id="tool-title">Convertir un fichier</h2>
+        <p class="converter__hint" id="tool-hint">Déposez un fichier : nous proposons les formats possibles.</p>
+      </div>
+      <button class="linkbtn" type="button" id="tool-clear" hidden>Tous les formats</button>
+    </div>
+
     <label class="drop" id="drop" for="file">
       <input type="file" id="file" multiple hidden>
-      <span class="drop__icon">⬆</span>
-      <strong>Déposez vos fichiers ici</strong>
-      <span class="muted">ou cliquez pour choisir</span>
+      <span class="drop__icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+      </span>
+      <strong class="drop__title">Déposez vos fichiers ici</strong>
+      <span class="btn btn--small drop__btn">Choisir des fichiers</span>
+      <span class="muted drop__meta" id="quota" aria-live="polite">
+        {% if usage.daily is None %}Formule Pro · conversions illimitées
+        {% else %}{{ usage.remaining }} conversion{{ usage.remaining|pluralize }} restante{{ usage.remaining|pluralize }} aujourd'hui sur {{ usage.daily }}{% endif %}
+        · {{ usage.max_mb }} Mo max par fichier
+      </span>
     </label>
 
     <div class="files" id="files" hidden></div>
 
     <div class="controls" id="controls" hidden>
-      <label>Convertir en
-        <select id="target"></select>
-      </label>
+      <label class="controls__label" for="target">Convertir en</label>
+      <select id="target"></select>
       <button class="btn" id="go" type="button">Convertir</button>
       <button class="btn btn--ghost" id="reset" type="button">Recommencer</button>
     </div>
@@ -49,12 +65,83 @@
     <div class="error" id="error" hidden></div>
     <div class="results" id="results"></div>
   </div>
+</section>
 
-  <div class="grid4">
-    <div class="feat"><h3>🖼️ Images</h3><p>JPG, PNG, WEBP, HEIC (iPhone), GIF, BMP, SVG → JPG, PNG, WEBP ou PDF.</p></div>
-    <div class="feat"><h3>📄 PDF</h3><p>Fusionner, découper, PDF → images ou texte, images → PDF.</p></div>
-    <div class="feat"><h3>📝 Bureautique</h3><p>Word (.docx) → PDF, HTML, texte. Excel, ODS, CSV entre eux et vers PDF. Texte et Markdown → PDF.</p></div>
-    <div class="feat"><h3>🎬 Audio / vidéo</h3><p>MP4, MOV, WEBM, MKV, AVI, MP3, WAV, OGG, M4A, FLAC… Extraire le son d'une vidéo, faire un GIF.</p></div>
+<section class="section" id="outils">
+  <div class="wrap">
+    <div class="section__head">
+      <h2>Tous les outils</h2>
+      <p class="muted">Choisissez un outil : le convertisseur se règle tout seul.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Familles d'outils">
+      <button class="tab is-active" type="button" data-family="all" role="tab" aria-selected="true">Tous</button>
+      {% for key, label in families %}<button class="tab" type="button" data-family="{{ key }}" role="tab" aria-selected="false">{{ label }}</button>{% endfor %}
+    </div>
+    <div class="tools">
+      {% for t in tools %}
+      <button class="tool tool--{{ t.family }}" type="button" data-family="{{ t.family }}"
+              data-accept="{{ t.accept }}" data-target="{{ t.target }}" data-title="{{ t.title }}" data-desc="{{ t.desc }}">
+        <span class="tool__icon" aria-hidden="true">{{ t.badge }}</span>
+        <span class="tool__title">{{ t.title }}</span>
+        <span class="tool__desc">{{ t.desc }}</span>
+        {% if t.account and usage.plan == "anon" %}<span class="tool__tag">Compte gratuit</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="wrap">
+    <div class="section__head"><h2>Comment ça marche</h2></div>
+    <ol class="steps">
+      <li><span class="steps__n">1</span><h3>Choisissez un fichier</h3><p>Glissez-le dans la zone ou sélectionnez-le depuis votre appareil.</p></li>
+      <li><span class="steps__n">2</span><h3>Choisissez le format</h3><p>Seuls les formats compatibles avec votre fichier sont proposés.</p></li>
+      <li><span class="steps__n">3</span><h3>Téléchargez</h3><p>La conversion se fait sur votre appareil, puis le fichier est prêt.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap features">
+    <div class="feature">
+      <span class="feature__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <h3>Confidentiel par conception</h3>
+      <p>Vos documents ne quittent jamais votre ordinateur ou votre téléphone. Personne d'autre ne peut les lire.</p>
+    </div>
+    <div class="feature">
+      <span class="feature__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <h3>Rapide, même avec une connexion lente</h3>
+      <p>Pas d'envoi ni de téléchargement de gros fichiers : la conversion démarre immédiatement.</p>
+    </div>
+    <div class="feature">
+      <span class="feature__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <h3>Tous vos formats au même endroit</h3>
+      <p>PDF, photos d'iPhone, Word, Excel, vidéos et musique : un seul site au lieu de cinq.</p>
+    </div>
+  </div>
+</section>
+
+{% if usage.plan != "pro" %}
+<section class="wrap">
+  <div class="cta">
+    <div>
+      <h2>Besoin de plus ?</h2>
+      <p>Avec Pro : conversions illimitées, très gros fichiers et plusieurs fichiers à la fois.</p>
+    </div>
+    <a class="btn btn--white" href="{% url 'converter:pricing' %}">Voir les formules</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="faq">
+  <div class="wrap faq">
+    <div class="section__head"><h2>Questions fréquentes</h2></div>
+    <details><summary>Mes fichiers sont-ils envoyés sur un serveur ?</summary><p>Non. La conversion se fait entièrement dans votre navigateur. Notre serveur reçoit seulement le type de conversion et la taille du fichier, pour appliquer les limites de votre formule.</p></details>
+    <details><summary>Est-ce gratuit ?</summary><p>Oui : {{ limits.anon.daily }} conversions par jour sans compte, {{ limits.free.daily }} avec un compte gratuit (audio et vidéo compris). La formule Pro retire les limites.</p></details>
+    <details><summary>Quels formats sont pris en charge ?</summary><p>Images (JPG, PNG, WEBP, HEIC, GIF, BMP, SVG, AVIF), PDF, Word .docx, tableurs (XLSX, XLS, ODS, CSV), texte et Markdown, vidéos (MP4, MOV, WEBM, MKV, AVI…) et audio (MP3, WAV, OGG, M4A, FLAC…). PowerPoint et l'ancien format .doc ne sont pas encore pris en charge.</p></details>
+    <details><summary>Pourquoi la première conversion vidéo est-elle plus lente ?</summary><p>Le moteur vidéo (environ 31 Mo) est téléchargé une seule fois, puis gardé en cache par votre navigateur.</p></details>
+    <details><summary>Le Word converti en PDF garde-t-il exactement la mise en page ?</summary><p>Le contenu est conservé (titres, texte, tableaux, images), mais la mise en page peut différer légèrement de l'original.</p></details>
   </div>
 </section>
 {% endblock %}

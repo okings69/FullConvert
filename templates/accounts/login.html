@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Connexion — {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<section class="wrap narrow"><div class="card">
+<section class="wrap narrow auth"><div class="card">
   <h1>Connexion</h1>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Se connecter</button></form>
-  <p class="muted"><a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a></p>
-  <p class="muted">Pas encore de compte ? <a href="{% url 'accounts:signup' %}">Inscrivez-vous gratuitement</a>.</p>
+  <p class="muted">Content de vous revoir.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn--block" type="submit">Se connecter</button></form>
+  <p class="auth__links"><a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a></p>
+  <p class="auth__links">Pas encore de compte ? <a href="{% url 'accounts:signup' %}">Inscrivez-vous gratuitement</a></p>
 </div></section>
 {% endblock %}

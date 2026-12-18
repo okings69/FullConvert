@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Créer un compte — {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<section class="wrap narrow"><div class="card">
+<section class="wrap narrow auth"><div class="card">
   <h1>Créer un compte gratuit</h1>
   <p class="muted">10 conversions par jour, audio et vidéo compris.</p>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Créer mon compte</button></form>
-  <p class="muted">Déjà inscrit ? <a href="{% url 'accounts:login' %}">Connexion</a>.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn--block" type="submit">Créer mon compte</button></form>
+  <p class="auth__links">Déjà inscrit ? <a href="{% url 'accounts:login' %}">Connexion</a></p>
 </div></section>
 {% endblock %}

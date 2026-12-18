@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Mon compte — {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<section class="wrap narrow"><div class="card">
+<section class="wrap narrow auth" style="max-width:620px"><div class="card">
   <h1>Mon compte</h1>
-  <p><strong>{{ user.username }}</strong> · {{ user.email }}</p>
-  <p>Formule : <strong>{% if usage.plan == "pro" %}Pro{% else %}Gratuit{% endif %}</strong>
-    {% if usage.plan == "pro" and user.profile.pro_until %}(jusqu'au {{ user.profile.pro_until|date:"d/m/Y" }}){% endif %}</p>
-  <p>Aujourd'hui : {{ usage.used }} conversion{{ usage.used|pluralize }}{% if usage.daily %} sur {{ usage.daily }}{% endif %}.</p>
+  <p class="muted"><strong>{{ user.username }}</strong> · {{ user.email }}</p>
+  <div class="stats">
+    <div class="stat"><span>Formule</span><b>{% if usage.plan == "pro" %}Pro{% else %}Gratuit{% endif %}</b>
+      {% if usage.plan == "pro" and user.profile.pro_until %}<span>jusqu'au {{ user.profile.pro_until|date:"d/m/Y" }}</span>{% endif %}</div>
+    <div class="stat"><span>Aujourd'hui</span><b>{{ usage.used }}{% if usage.daily %} / {{ usage.daily }}{% endif %}</b><span>conversion{{ usage.used|pluralize }}</span></div>
+    <div class="stat"><span>Taille max</span><b>{{ usage.max_mb }} Mo</b><span>par fichier</span></div>
+  </div>
   {% if usage.plan != "pro" %}<a class="btn" href="{% url 'converter:pricing' %}">Voir la formule Pro</a>{% endif %}
 </div></section>
 {% endblock %}

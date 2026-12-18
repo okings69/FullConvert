@@ -1,15 +1,49 @@
 {% extends "base.html" %}
 {% block title %}Tarifs — {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<section class="wrap hero"><h1>Des formules simples</h1><p class="lead">Commencez gratuitement. Passez à Pro quand vous en avez besoin.</p></section>
+<section class="hero">
+  <div class="wrap hero__inner">
+    <p class="eyebrow">Tarifs</p>
+    <h1>Des formules simples</h1>
+    <p class="lead">Commencez gratuitement, sans carte bancaire. Passez à Pro quand vous en avez besoin.</p>
+  </div>
+</section>
 <section class="wrap plans">
-  <div class="card plan"><h2>Visiteur</h2><p class="price">0 €</p><ul>
-    <li>{{ limits.anon.daily }} conversions par jour</li><li>{{ limits.anon.max_mb }} Mo par fichier</li><li>Images, PDF, bureautique</li><li class="no">Audio et vidéo</li></ul></div>
-  <div class="card plan"><h2>Gratuit</h2><p class="price">0 €</p><ul>
-    <li>{{ limits.free.daily }} conversions par jour</li><li>{{ limits.free.max_mb }} Mo par fichier</li><li>Tous les formats, audio et vidéo compris</li><li class="no">Plusieurs fichiers à la fois</li></ul>
-    {% if not user.is_authenticated %}<a class="btn" href="{% url 'accounts:signup' %}">Créer un compte</a>{% endif %}</div>
-  <div class="card plan plan--pro"><h2>Pro</h2><p class="price">Bientôt</p><ul>
-    <li>Conversions illimitées</li><li>{{ limits.pro.max_mb }} Mo par fichier</li><li>Plusieurs fichiers à la fois</li><li>Tous les formats</li></ul>
-    <button class="btn" disabled>Paiement bientôt disponible</button></div>
+  <div class="card plan">
+    <h2>Visiteur</h2><p class="plan__sub">Sans compte</p>
+    <p class="price">0 €</p>
+    <ul>
+      <li>{{ limits.anon.daily }} conversions par jour</li>
+      <li>{{ limits.anon.max_mb }} Mo par fichier</li>
+      <li>PDF, images et bureautique</li>
+      <li class="no">Audio et vidéo</li>
+      <li class="no">Plusieurs fichiers à la fois</li>
+    </ul>
+    <a class="btn btn--ghost btn--block" href="{% url 'converter:home' %}">Convertir maintenant</a>
+  </div>
+  <div class="card plan">
+    <h2>Gratuit</h2><p class="plan__sub">Avec un compte</p>
+    <p class="price">0 €</p>
+    <ul>
+      <li>{{ limits.free.daily }} conversions par jour</li>
+      <li>{{ limits.free.max_mb }} Mo par fichier</li>
+      <li>Tous les formats, audio et vidéo compris</li>
+      <li class="no">Plusieurs fichiers à la fois</li>
+    </ul>
+    {% if user.is_authenticated %}<a class="btn btn--ghost btn--block" href="{% url 'accounts:account' %}">Mon compte</a>
+    {% else %}<a class="btn btn--ghost btn--block" href="{% url 'accounts:signup' %}">Créer un compte gratuit</a>{% endif %}
+  </div>
+  <div class="card plan plan--pro">
+    <span class="plan__badge">Le plus complet</span>
+    <h2>Pro</h2><p class="plan__sub">Pour un usage régulier</p>
+    <p class="price">Bientôt</p>
+    <ul>
+      <li>Conversions illimitées</li>
+      <li>{% widthratio limits.pro.max_mb 1024 1 %} Go par fichier</li>
+      <li>Plusieurs fichiers à la fois</li>
+      <li>Tous les formats</li>
+    </ul>
+    <button class="btn btn--block" disabled>Paiement bientôt disponible</button>
+  </div>
 </section>
 {% endblock %}

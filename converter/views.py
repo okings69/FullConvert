@@ -8,12 +8,18 @@ from django.views.decorators.http import require_GET, require_POST
 from .models import Conversion
 from .quota import check, client_ip, usage_for
 from .ratelimit import ratelimit
+from .tools import FAMILIES, TOOLS
 
 VALID_CATEGORIES = {c for c, _ in Conversion.CATEGORY_CHOICES}
 
 
 def home(request):
-    return render(request, "converter/home.html", {"usage": usage_for(request)})
+    return render(request, "converter/home.html", {
+        "usage": usage_for(request),
+        "families": FAMILIES,
+        "tools": TOOLS,
+        "limits": settings.PLAN_LIMITS,
+    })
 
 
 def pricing(request):
