@@ -45,8 +45,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 $env:DJANGO_DEBUG = "1"          # obligatoire en local : le mode debug est désactivé par défaut
-python manage.py migrate
-python manage.py createcachetable
+python manage.py migrate          # crée aussi la table du cache (django_cache)
 python manage.py createsuperuser
 python manage.py runserver
 ```
