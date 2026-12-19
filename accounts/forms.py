@@ -23,6 +23,7 @@ TX_HASH_RE = re.compile(r"^(0x)?[0-9a-fA-F]{64}$")
 
 
 class UsdtPaymentForm(forms.Form):
+    network = forms.CharField(widget=forms.HiddenInput, required=False)
     tx_hash = forms.CharField(
         label="Hash de la transaction (TxID)",
         max_length=80,
@@ -30,13 +31,34 @@ class UsdtPaymentForm(forms.Form):
         widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
     )
 
-    def clean_tx_hash(self):
+    def __init__(self, *args, networks=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.networks = tuple(networks)
+
+    def clean_network(self):
+        network = (self.cleaned_data.get("network") or "").strip().upper()
+        if not network and self.networks:
+            network = self.networks[0]
+        if network not in self.networks:
+            raise forms.ValidationError("Choisissez un réseau proposé.")
+        return network
+
+    def clean(self):
         from .models import UsdtPayment
 
-        tx = self.cleaned_data["tx_hash"].strip()
+        data = super().clean()
+        tx = (data.get("tx_hash") or "").strip()
+        network = data.get("network")
+        if "tx_hash" not in data:
+            return data
         if not TX_HASH_RE.match(tx):
-            raise forms.ValidationError("Ce n'est pas un hash de transaction valide (64 caractères hexadécimaux).")
-        tx = tx.lower()
-        if UsdtPayment.objects.filter(tx_hash=tx).exists():
-            raise forms.ValidationError("Cette transaction a déjà été déclarée.")
-        return tx
+            self.add_error("tx_hash", "Ce n'est pas un hash de transaction valide (64 caractères hexadécimaux).")
+            return data
+        digits = tx.lower().removeprefix("0x")
+        # Format de chaque réseau : TRON sans préfixe, BNB Smart Chain avec 0x.
+        tx = "0x" + digits if network == "BEP20" else digits
+        if UsdtPayment.objects.filter(tx_hash__in=[digits, "0x" + digits]).exists():
+            self.add_error("tx_hash", "Cette transaction a déjà été déclarée.")
+            return data
+        data["tx_hash"] = tx
+        return data

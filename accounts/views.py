@@ -17,6 +17,7 @@ from converter.ratelimit import ratelimit
 
 from .forms import SignupForm, UsdtPaymentForm
 from .models import UsdtPayment
+from .payments import NETWORKS, available_wallets
 
 
 @ratelimit("signup")
@@ -49,22 +50,29 @@ def _qr_svg(data):
 @login_required
 @ratelimit("payment")
 def pay_usdt(request):
-    address = settings.USDT_WALLET_ADDRESS
+    wallets = available_wallets()
     amount = Decimal(settings.PRO_PRICE_USDT)
     pending = request.user.usdt_payments.filter(status=UsdtPayment.STATUS_PENDING).first()
-    form = UsdtPaymentForm(request.POST or None)
-    if request.method == "POST" and address and not pending and form.is_valid():
+
+    requested = (request.POST.get("network") or request.GET.get("reseau") or "").upper()
+    network = requested if requested in wallets else next(iter(wallets), "")
+    address = wallets.get(network, "")
+
+    form = UsdtPaymentForm(request.POST or None, networks=wallets.keys(), initial={"network": network})
+    if request.method == "POST" and wallets and not pending and form.is_valid():
+        network = form.cleaned_data["network"]
         payment = UsdtPayment.objects.create(
             user=request.user,
             tx_hash=form.cleaned_data["tx_hash"],
-            network=settings.USDT_NETWORK,
+            network=network,
             amount=amount,
             days=settings.PRO_DURATION_DAYS,
         )
         send_mail(
             f"[{settings.SITE_NAME}] Paiement USDT à vérifier",
             f"{request.user.username} ({request.user.email}) déclare avoir payé {amount} USDT "
-            f"sur {payment.network}.\n\nTransaction : {payment.tx_hash}\n{payment.explorer_url}\n\n"
+            f"sur {payment.network} à l'adresse {wallets[network]}.\n\nTransaction : {payment.tx_hash}\n"
+            f"{payment.explorer_url}\n\n"
             f"Valider : {request.build_absolute_uri(reverse('admin:accounts_usdtpayment_change', args=[payment.pk]))}",
             None,
             [settings.CONTACT_EMAIL],
@@ -74,7 +82,9 @@ def pay_usdt(request):
         return redirect("accounts:account")
     return render(request, "accounts/pay_usdt.html", {
         "address": address,
-        "network": settings.USDT_NETWORK,
+        "network": network,
+        "network_info": NETWORKS.get(network, {}),
+        "networks": [(key, NETWORKS[key]) for key in wallets],
         "amount": amount,
         "days": settings.PRO_DURATION_DAYS,
         "qr": _qr_svg(address) if address else "",

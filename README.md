@@ -28,8 +28,8 @@ Limite connue : Word → PDF reproduit le contenu (titres, texte, tableaux, imag
 
 ## Paiement Pro en USDT
 
-1. Le client connecté va sur **Tarifs → Payer en USDT** (`/compte/payer/`). Il voit l'adresse, le réseau,
-   le montant et un QR code, envoie les USDT depuis son portefeuille, puis colle le hash de la transaction.
+1. Le client connecté va sur **Tarifs → Payer en USDT** (`/compte/payer/`). Il choisit le réseau (TRC20 ou BEP20,
+   seuls ceux qui ont une adresse sont proposés), voit l'adresse, le montant et un QR code, envoie les USDT depuis son portefeuille, puis colle le hash de la transaction.
 2. Vous recevez un e-mail à `CONTACT_EMAIL` (si l'envoi SMTP est configuré) avec le lien vers l'explorateur.
 3. Dans `/admin/` → **Paiements USDT**, ouvrez le lien « Voir sur l'explorateur » et vérifiez : bonne adresse
    de destination, bon montant, transaction confirmée. Puis action **« Valider et activer Pro »** (ou « Refuser »).
@@ -76,8 +76,9 @@ Tests : `python manage.py test`
 | `CONTACT_EMAIL` | Adresse affichée sur les pages Contact, CGU et Confidentialité |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | Envoi d'e-mails SMTP |
 | `CONVERSION_RETENTION_DAYS` | Durée de conservation des traces de conversion |
-| `USDT_WALLET_ADDRESS` | Votre adresse USDT de réception. Vide = paiement indisponible |
-| `USDT_NETWORK` | Réseau de cette adresse : `TRC20` (défaut), `BEP20`, `ERC20` ou `POLYGON` |
+| `USDT_TRC20_ADDRESS` | Adresse USDT de réception sur TRON (TRC20). Vide = réseau non proposé |
+| `USDT_BEP20_ADDRESS` | Adresse USDT de réception sur BNB Smart Chain (BEP20). Vide = réseau non proposé |
+| `USDT_WALLET_ADDRESS`, `USDT_NETWORK` | Ancienne configuration à une seule adresse, encore acceptée |
 | `PRO_PRICE_USDT` | Prix de Pro en USDT pour 30 jours (défaut `10`) |
 | `PRO_DURATION_DAYS` | Durée de Pro achetée (défaut `30` jours) |
 

@@ -11,18 +11,31 @@
     <a class="btn btn--ghost" href="{% url 'accounts:account' %}">Retour à mon compte</a>
   {% else %}
     <p class="lead" style="margin:0 0 1rem">{{ amount }} USDT pour {{ days }} jours de Pro.</p>
+    {% if networks|length > 1 %}
+    <div class="netsel" role="tablist" aria-label="Réseau de paiement">
+      {% for key, info in networks %}
+      <a class="netsel__opt{% if key == network %} is-active{% endif %}" role="tab" aria-selected="{% if key == network %}true{% else %}false{% endif %}"
+         href="?reseau={{ key }}"><strong>{{ info.short }}</strong><span>{{ info.label }}</span></a>
+      {% endfor %}
+    </div>
+    {% endif %}
     <ol class="pay-steps">
-      <li>Envoyez exactement <strong>{{ amount }} USDT</strong> sur le réseau <strong>{{ network }}</strong> à cette adresse :
+      <li>Envoyez exactement <strong>{{ amount }} USDT</strong> sur le réseau <strong>{{ network_info.label }}</strong> à cette adresse :
         <div class="pay-addr">
           <div class="pay-qr" aria-hidden="true">{{ qr }}</div>
           <code id="usdt-address">{{ address }}</code>
           <button type="button" class="btn btn--small btn--ghost" data-copy="usdt-address">Copier l'adresse</button>
         </div>
-        <p class="error">N'utilisez que le réseau {{ network }}. Un envoi sur un autre réseau est perdu. Les frais de réseau sont à votre charge.</p>
+        <div class="netwarn" role="alert">
+          <strong>Réseau {{ network_info.short }} uniquement.</strong>
+          Dans votre portefeuille ou votre plateforme, choisissez « {{ network_info.label }} » au moment du retrait.
+          N'envoyez pas depuis {{ network_info.others }} : les fonds seraient perdus définitivement.
+          Les frais de réseau sont à votre charge ({{ network_info.fees }}).
+        </div>
       </li>
       <li>Collez ci-dessous le hash de la transaction, puis validez.</li>
     </ol>
-    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn--block" type="submit">J'ai payé</button></form>
+    <form method="post">{% csrf_token %}{{ form.non_field_errors }}{{ form.network.errors }}{{ form.network }}{{ form.tx_hash.errors }}<p>{{ form.tx_hash.label_tag }}{{ form.tx_hash }}<span class="helptext">{{ form.tx_hash.help_text }}</span></p><button class="btn btn--block" type="submit">J'ai payé</button></form>
     <p class="muted">Nous vérifions la transaction sur la blockchain puis activons Pro sur votre compte <strong>{{ user.username }}</strong>.</p>
   {% endif %}
 </div></section>

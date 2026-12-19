@@ -190,3 +190,10 @@ form ul{margin:4px 0 0;padding-left:18px}
 .pay-qr svg { width: 180px; height: 180px; background: #fff; }
 .payments { list-style: none; padding: 0; }
 .payments li { padding: .6rem 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+.netsel { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0 0 1.2rem; }
+.netsel__opt { display: flex; flex-direction: column; gap: 2px; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); background: #fff; }
+.netsel__opt span { font-size: 13px; color: var(--muted); }
+.netsel__opt:hover { border-color: #c9cce0; }
+.netsel__opt.is-active { border-color: var(--brand); background: var(--brand-soft); }
+.netwarn { margin: .75rem 0 0; padding: 12px 14px; border-radius: 10px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 14px; line-height: 1.5; }
+.netwarn strong { display: block; color: #7c2d12; margin-bottom: 2px; }

@@ -108,3 +108,53 @@ class UsdtPaymentTests(TestCase):
         r = self.client.get(reverse("converter:pricing"))
         self.assertContains(r, "5 USDT")
         self.assertContains(r, self.url)
+
+
+TRC = "TKB7sxYDrVTiTM9KH5TiPyr6cVdyR9NTzG"
+BEP = "0x" + "1" * 40
+
+
+@override_settings(USDT_WALLETS={"TRC20": TRC, "BEP20": BEP}, USDT_WALLET_ADDRESS="", PRO_PRICE_USDT="10")
+class UsdtNetworkTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("carol", "carol@example.com", "motdepasse-solide-123")
+        self.client.force_login(self.user)
+        self.url = reverse("accounts:pay_usdt")
+
+    def test_both_networks_offered_trc20_first(self):
+        r = self.client.get(self.url)
+        self.assertContains(r, TRC)
+        self.assertNotContains(r, BEP)
+        self.assertContains(r, "?reseau=BEP20")
+        self.assertContains(r, "Réseau TRC20 uniquement")
+
+    def test_switch_to_bep20(self):
+        r = self.client.get(self.url + "?reseau=bep20")
+        self.assertContains(r, BEP)
+        self.assertNotContains(r, TRC)
+        self.assertContains(r, "Réseau BEP20 uniquement")
+
+    def test_declare_on_bep20(self):
+        r = self.client.post(self.url, {"network": "BEP20", "tx_hash": "C" * 64})
+        self.assertRedirects(r, reverse("accounts:account"))
+        p = UsdtPayment.objects.get()
+        self.assertEqual(p.network, "BEP20")
+        self.assertEqual(p.tx_hash, "0x" + "c" * 64)
+        self.assertIn("bscscan.com", mail.outbox[0].body)
+
+    def test_same_hash_with_or_without_prefix_is_duplicate(self):
+        UsdtPayment.objects.create(user=self.user, tx_hash="0x" + "d" * 64, network="BEP20", amount=10, days=30,
+                                   status=UsdtPayment.STATUS_REJECTED)
+        r = self.client.post(self.url, {"network": "TRC20", "tx_hash": "d" * 64})
+        self.assertContains(r, "déjà été déclarée")
+
+    def test_unknown_network_refused(self):
+        r = self.client.post(self.url, {"network": "ERC20", "tx_hash": "e" * 64})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(UsdtPayment.objects.exists())
+
+    @override_settings(USDT_WALLETS={"TRC20": TRC, "BEP20": ""})
+    def test_bep20_hidden_without_address(self):
+        r = self.client.get(self.url + "?reseau=BEP20")
+        self.assertContains(r, TRC)
+        self.assertNotContains(r, "?reseau=BEP20")
