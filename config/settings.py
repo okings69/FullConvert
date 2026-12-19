@@ -164,10 +164,11 @@ if not DEBUG and not TESTING:
 # Paiement de la formule Pro en USDT, vérifié à la main dans /admin/.
 # Sans adresse, la page de paiement indique que le paiement est indisponible.
 # Une adresse par réseau proposé au client. Un réseau sans adresse n'est pas affiché.
+# Valeurs par défaut = adresses de réception du propriétaire ; une variable d'environnement les remplace.
 USDT_WALLETS = {
-    "TRC20": os.environ.get("USDT_TRC20_ADDRESS", "").strip(),
+    "TRC20": os.environ.get("USDT_TRC20_ADDRESS", "TKB7sxYDrVTiTM9KH5TiPyr6cVdyR9NTzG").strip(),
     "BEP20": os.environ.get("USDT_BEP20_ADDRESS", "").strip(),
-    "ERC20": os.environ.get("USDT_ERC20_ADDRESS", "").strip(),
+    "ERC20": os.environ.get("USDT_ERC20_ADDRESS", "0xca789518613a48480843d093fb6138a5c44efe6d").strip(),
 }
 # Ancienne configuration (une seule adresse), encore acceptée.
 USDT_WALLET_ADDRESS = os.environ.get("USDT_WALLET_ADDRESS", "").strip()

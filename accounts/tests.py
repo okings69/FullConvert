@@ -12,7 +12,7 @@ TX = "a" * 64
 ADDRESS = "TXYZabcdefghijklmnopqrstuvwxyz1234"
 
 
-@override_settings(USDT_WALLET_ADDRESS=ADDRESS, USDT_NETWORK="TRC20", PRO_PRICE_USDT="5", PRO_DURATION_DAYS=30)
+@override_settings(USDT_WALLETS={}, USDT_WALLET_ADDRESS=ADDRESS, USDT_NETWORK="TRC20", PRO_PRICE_USDT="5", PRO_DURATION_DAYS=30)
 class UsdtPaymentTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("alice", "alice@example.com", "motdepasse-solide-123")
