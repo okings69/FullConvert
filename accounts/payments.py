@@ -14,6 +14,12 @@ NETWORKS = {
         "others": "TRON (TRC20), Ethereum (ERC20) ou tout autre réseau",
         "fees": "frais très faibles, payés en BNB",
     },
+    "ERC20": {
+        "label": "Ethereum (ERC20)",
+        "short": "ERC20",
+        "others": "TRON (TRC20), BNB Smart Chain (BEP20) ou tout autre réseau",
+        "fees": "frais élevés, payés en ETH, qui peuvent dépasser plusieurs USDT : préférez TRC20 si vous le pouvez",
+    },
 }
 
 

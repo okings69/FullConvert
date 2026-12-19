@@ -149,7 +149,7 @@ class UsdtNetworkTests(TestCase):
         self.assertContains(r, "déjà été déclarée")
 
     def test_unknown_network_refused(self):
-        r = self.client.post(self.url, {"network": "ERC20", "tx_hash": "e" * 64})
+        r = self.client.post(self.url, {"network": "POLYGON", "tx_hash": "e" * 64})
         self.assertEqual(r.status_code, 200)
         self.assertFalse(UsdtPayment.objects.exists())
 
@@ -158,3 +158,28 @@ class UsdtNetworkTests(TestCase):
         r = self.client.get(self.url + "?reseau=BEP20")
         self.assertContains(r, TRC)
         self.assertNotContains(r, "?reseau=BEP20")
+
+
+ERC = "0xca789518613a48480843d093fb6138a5c44efe6d"
+
+
+@override_settings(USDT_WALLETS={"TRC20": TRC, "BEP20": "", "ERC20": ERC}, USDT_WALLET_ADDRESS="")
+class UsdtErc20Tests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("dave", "dave@example.com", "motdepasse-solide-123")
+        self.client.force_login(self.user)
+        self.url = reverse("accounts:pay_usdt")
+
+    def test_erc20_offered_with_fee_warning(self):
+        r = self.client.get(self.url + "?reseau=ERC20")
+        self.assertContains(r, ERC)
+        self.assertContains(r, "Réseau ERC20 uniquement")
+        self.assertContains(r, "frais élevés")
+        self.assertNotContains(r, "?reseau=BEP20")
+
+    def test_declare_on_erc20(self):
+        r = self.client.post(self.url, {"network": "ERC20", "tx_hash": "0x" + "F" * 64})
+        self.assertRedirects(r, reverse("accounts:account"))
+        p = UsdtPayment.objects.get()
+        self.assertEqual((p.network, p.tx_hash), ("ERC20", "0x" + "f" * 64))
+        self.assertIn("etherscan.io", mail.outbox[0].body)

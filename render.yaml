@@ -31,6 +31,8 @@ services:
         value: TKB7sxYDrVTiTM9KH5TiPyr6cVdyR9NTzG
       - key: USDT_BEP20_ADDRESS
         sync: false
+      - key: USDT_ERC20_ADDRESS
+        value: "0xca789518613a48480843d093fb6138a5c44efe6d"
       - key: PRO_PRICE_USDT
         value: "10"
       - key: PRO_DURATION_DAYS

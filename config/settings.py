@@ -167,6 +167,7 @@ if not DEBUG and not TESTING:
 USDT_WALLETS = {
     "TRC20": os.environ.get("USDT_TRC20_ADDRESS", "").strip(),
     "BEP20": os.environ.get("USDT_BEP20_ADDRESS", "").strip(),
+    "ERC20": os.environ.get("USDT_ERC20_ADDRESS", "").strip(),
 }
 # Ancienne configuration (une seule adresse), encore acceptée.
 USDT_WALLET_ADDRESS = os.environ.get("USDT_WALLET_ADDRESS", "").strip()

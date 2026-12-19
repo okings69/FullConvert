@@ -55,8 +55,8 @@ class UsdtPaymentForm(forms.Form):
             self.add_error("tx_hash", "Ce n'est pas un hash de transaction valide (64 caractères hexadécimaux).")
             return data
         digits = tx.lower().removeprefix("0x")
-        # Format de chaque réseau : TRON sans préfixe, BNB Smart Chain avec 0x.
-        tx = "0x" + digits if network == "BEP20" else digits
+        # Format de chaque réseau : TRON sans préfixe, BNB Smart Chain et Ethereum avec 0x.
+        tx = "0x" + digits if network in ("BEP20", "ERC20") else digits
         if UsdtPayment.objects.filter(tx_hash__in=[digits, "0x" + digits]).exists():
             self.add_error("tx_hash", "Cette transaction a déjà été déclarée.")
             return data

@@ -28,7 +28,7 @@ Limite connue : Word → PDF reproduit le contenu (titres, texte, tableaux, imag
 
 ## Paiement Pro en USDT
 
-1. Le client connecté va sur **Tarifs → Payer en USDT** (`/compte/payer/`). Il choisit le réseau (TRC20 ou BEP20,
+1. Le client connecté va sur **Tarifs → Payer en USDT** (`/compte/payer/`). Il choisit le réseau (TRC20, BEP20 ou ERC20,
    seuls ceux qui ont une adresse sont proposés), voit l'adresse, le montant et un QR code, envoie les USDT depuis son portefeuille, puis colle le hash de la transaction.
 2. Vous recevez un e-mail à `CONTACT_EMAIL` (si l'envoi SMTP est configuré) avec le lien vers l'explorateur.
 3. Dans `/admin/` → **Paiements USDT**, ouvrez le lien « Voir sur l'explorateur » et vérifiez : bonne adresse
@@ -78,6 +78,7 @@ Tests : `python manage.py test`
 | `CONVERSION_RETENTION_DAYS` | Durée de conservation des traces de conversion |
 | `USDT_TRC20_ADDRESS` | Adresse USDT de réception sur TRON (TRC20). Vide = réseau non proposé |
 | `USDT_BEP20_ADDRESS` | Adresse USDT de réception sur BNB Smart Chain (BEP20). Vide = réseau non proposé |
+| `USDT_ERC20_ADDRESS` | Adresse USDT de réception sur Ethereum (ERC20). Vide = réseau non proposé. Frais élevés pour le client |
 | `USDT_WALLET_ADDRESS`, `USDT_NETWORK` | Ancienne configuration à une seule adresse, encore acceptée |
 | `PRO_PRICE_USDT` | Prix de Pro en USDT pour 30 jours (défaut `10`) |
 | `PRO_DURATION_DAYS` | Durée de Pro achetée (défaut `30` jours) |
