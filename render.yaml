@@ -32,7 +32,7 @@ services:
       - key: USDT_NETWORK
         value: TRC20
       - key: PRO_PRICE_USDT
-        value: "5"
+        value: "10"
       - key: PRO_DURATION_DAYS
         value: "30"
       - key: DATABASE_URL

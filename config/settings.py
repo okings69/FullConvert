@@ -165,5 +165,5 @@ if not DEBUG and not TESTING:
 # Sans adresse, la page de paiement indique que le paiement est indisponible.
 USDT_WALLET_ADDRESS = os.environ.get("USDT_WALLET_ADDRESS", "").strip()
 USDT_NETWORK = os.environ.get("USDT_NETWORK", "TRC20").strip().upper()
-PRO_PRICE_USDT = os.environ.get("PRO_PRICE_USDT", "5")
+PRO_PRICE_USDT = os.environ.get("PRO_PRICE_USDT", "10")
 PRO_DURATION_DAYS = int(os.environ.get("PRO_DURATION_DAYS", "30"))

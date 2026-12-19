@@ -78,7 +78,7 @@ Tests : `python manage.py test`
 | `CONVERSION_RETENTION_DAYS` | Durée de conservation des traces de conversion |
 | `USDT_WALLET_ADDRESS` | Votre adresse USDT de réception. Vide = paiement indisponible |
 | `USDT_NETWORK` | Réseau de cette adresse : `TRC20` (défaut), `BEP20`, `ERC20` ou `POLYGON` |
-| `PRO_PRICE_USDT` | Prix de Pro en USDT (défaut `5`) |
+| `PRO_PRICE_USDT` | Prix de Pro en USDT pour 30 jours (défaut `10`) |
 | `PRO_DURATION_DAYS` | Durée de Pro achetée (défaut `30` jours) |
 
 ## Structure
